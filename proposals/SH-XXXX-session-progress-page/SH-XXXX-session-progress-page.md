@@ -82,7 +82,8 @@ The rules for the fields are these:
 
 - **Last value wins.** `item_title`, `item_state`, `workflow`, and `about` keep their last value. An
   empty string clears the field. A send with `item_state` and no `item_tone` resets the tone to
-  `neutral`, so an old color never describes a new status.
+  `neutral`, so an old color never describes a new status. A send
+  with `item_tone` and no `item_state` recolors the current status.
 - **Links replace.** A send with `links` replaces the whole list. A single `--link ""` empties the
   list. In any other value, the label ends at the first `=`, so an address may contain `=`; the
   command rejects a value without `=` or with an empty label. A link address must start with `http://` or `https://`; the hub rejects any other address.
@@ -168,8 +169,9 @@ fields; the orchestration skill does not call it.
 ### Compatibility
 
 All fields are optional, and an older command keeps working with a newer hub. A newer command that
-talks to an older running hub loses the step changes, because the older hub does not apply
-`step_updates`. After an upgrade, stop the hub with `session-hub stop` and start it again with
+talks to an older running hub loses the step changes: the older hub stores `step_updates` and
+`steps_reset` on the event without applying them, and the newer hub ignores both keys when it reads a
+stored event. After an upgrade, stop the hub with `session-hub stop` and start it again with
 `session-hub serve` (with `HUB_AUTOSTART=1`, the next session start launches it). After the restart, send the step list
 again with titles: until then, the hub rejects a title-less change to a step it does not hold, and
 with it the whole report. The skill says both.
@@ -178,7 +180,7 @@ with it the whole report. The skill says both.
 
 The tests cover each new rule:
 
-- folding and clearing of every field, and the tone reset
+- folding and clearing of every field, and the tone rules
 - rejected link addresses
 - over-limit values, and malformed fields in stored events
 - chips for changed fields
