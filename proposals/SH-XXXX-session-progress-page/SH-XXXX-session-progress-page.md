@@ -155,7 +155,9 @@ names what changed. A snapshot exported with `session-hub export` carries the pa
 ### Reporting skill and token cost
 
 The `session-hub-report` skill gains a short section: use the new options when the work follows a
-numbered workflow, and send them with the report that the checkpoint needs anyway. The hooks stay as
+numbered workflow, and send them with the report that the checkpoint needs anyway. The `ask`, `pr`, `ready`,
+`done`, and `fail` commands take none of the new options. At a checkpoint that uses one of these
+commands, the workflow sends a separate `session-hub report` when the page has to change. The hooks stay as
 they are. The output that a parent session reads (`session-hub attention`, `session-hub log`,
 `session-hub status` without `--json`, and the `[HUB/1]` lines) does not include the new fields. A
 report that carries only new fields still adds one line without text to `session-hub log`, so the

@@ -149,7 +149,10 @@ session-hub report --step 2=- --step "2.1=doing:Schema" --step "2.2=todo:Dashboa
 ### 報告用スキルとトークンの消費
 
 `session-hub-report`スキルに短い節を追加します。内容は、番号付きのワークフローに沿う作業では新しいオプションを
-使い、節目でどのみち送る報告に含める、というものです。フックは変更しません。親セッションが読む出力（`session-hub attention`、`session-hub log`、`--json`を付けない`session-hub status`、
+使い、節目でどのみち送る報告に含める、というものです。
+`ask`、`pr`、`ready`、`done`、`fail`の各コマンドは、新しいオプションを受け付けません。これらのコマンドを使う
+節目でページを変える必要がある場合は、`session-hub report`を別に実行します。
+フックは変更しません。親セッションが読む出力（`session-hub attention`、`session-hub log`、`--json`を付けない`session-hub status`、
 `[HUB/1]`の行）には、新しい項目を含めません。ただし、新しい項目だけの報告も、`session-hub log`に本文のない
 行を1つ増やします。そのためスキルでは、節目でどのみち送る報告に新しい項目を含めるよう求めます。
 ほかの出力は増えません。`session-hub status --json`は状態全体を出力するため、
