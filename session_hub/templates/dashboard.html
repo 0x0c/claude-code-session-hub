@@ -178,6 +178,7 @@ main.grid .subcards { padding: var(--space-4) 0 var(--space-8) var(--space-24); 
 /* Sub-sessions under their parent's card: indented, and tied to it by lines */
 .kids { padding-left: var(--space-24); }
 .cardwrap + .kids { padding-top: var(--space-6); } /* Room for the toggle that hangs below the parent, at any depth */
+.cardwrap:last-child:has(> .kidstoggle) { margin-bottom: var(--space-12); } /* The same for a collapsed family that ends a list */
 .kid { position: relative; }
 .kid::before { content: ""; position: absolute; z-index: 1; left: -10px; top: 0; bottom: 0; border-left: 1.5px solid var(--muted); pointer-events: none; }
 .kid:last-child::before { bottom: auto; height: 20px; }
@@ -1066,8 +1067,7 @@ table.ctable th { font-size: var(--fs-label); color: var(--muted); font-weight: 
     return el("button", glowProps(hidden.map((k) => glowKey.session(k.session_id)), {
       class: "kidstoggle" + (hidden.some((k) => k.session_id === ui.session) ? " selected" : ""),
       type: "button", "aria-expanded": String(open), "data-group": key, title: t("card.childrenOf", { name: s.title || s.session_id }),
-      onclick: (e) => { e.stopPropagation(); toggleFold(key); renderSessions(); drawLink(); },
-      onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") e.stopPropagation(); }, // The card would take the key
+      onclick: () => { toggleFold(key); renderSessions(); drawLink(); },
     }),
       el("span", { class: "chev", "aria-hidden": "true" }, "▸"), t(open ? "card.hideChildren" : "card.showChildren", { n: children }));
   }

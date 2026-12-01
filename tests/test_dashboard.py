@@ -115,16 +115,13 @@ class DashboardTest(unittest.TestCase):
           const out = [shape(draw())];
           open = false;
           out.push(shape(draw()));
-          const event = { key: " ", stopPropagation: () => calls.push("stop") };
-          draw().onclick(event);
-          draw().onkeydown(event);
-          draw().onkeydown({ ...event, key: "Escape" });
+          draw().onclick();
           console.log(JSON.stringify([...out, calls]));
         """
         out = subprocess.run(["node", "-e", code + script], capture_output=True, text=True, check=True).stdout
         self.assertEqual(json.loads(out), [
             ["kidstoggle", "true", [], "card.hideChildren"], ["kidstoggle selected", "false", ["kid"], "card.showChildren"],
-            ["stop", "family mom", "render", "link", "stop"]])  # Neither the click nor the key selects the card
+            ["family mom", "render", "link"]])
 
     def test_the_toggle_of_a_family_straddles_the_card_edge(self):
         # A sibling of the card, out of the flow, so that it adds no line to the card
