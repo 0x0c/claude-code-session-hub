@@ -106,11 +106,11 @@ class DashboardTest(unittest.TestCase):
         script = """
           const ui = { session: "kid" };
           let open = true;
-          const familyKey = (id) => "family " + id, isCollapsed = () => !open, t = (k) => k;
+          const familyKey = (id) => "family " + id, isCollapsed = () => !open, t = (k, v) => `${k} ${v.n}`;
           const calls = [], toggleFold = (k) => calls.push(k), renderSessions = () => calls.push("render"), drawLink = () => calls.push("link");
           const glowKey = { session: (id) => id }, glowProps = (keys, props) => ({ ...props, keys });
           const el = (tag, props, ...kids) => ({ tag, ...props, kids });
-          const draw = () => kidsToggle({ session_id: "mom" }, 1, [{ session_id: "kid" }]);
+          const draw = () => kidsToggle({ session_id: "mom" }, [{ session_id: "kid" }, { session_id: "grandkid" }]);
           const shape = (n) => [n.class, n["aria-expanded"], n.keys, n.kids[1]];
           const out = [shape(draw())];
           open = false;
@@ -120,12 +120,12 @@ class DashboardTest(unittest.TestCase):
         """
         out = subprocess.run(["node", "-e", code + script], capture_output=True, text=True, check=True).stdout
         self.assertEqual(json.loads(out), [
-            ["kidstoggle", "true", [], "card.hideChildren"], ["kidstoggle selected", "false", ["kid"], "card.showChildren"],
+            ["kidstoggle", "true", [], "card.hideChildren 2"], ["kidstoggle selected", "false", ["kid", "grandkid"], "card.showChildren 2"],
             ["family mom", "render", "link"]])
 
     def test_the_toggle_of_a_family_straddles_the_card_edge(self):
         # A sibling of the card, out of the flow, so that it adds no line to the card
-        self.assertIn("card, below.length ? kidsToggle(s, children, below) : null);", PAGE)
+        self.assertIn("card, below.length ? kidsToggle(s, below) : null);", PAGE)
         self.assertRegex(PAGE, r"\.cardwrap > \.kidstoggle \{ position: absolute;[^}]*bottom: 0; transform: translateY\(50%\);")
 
     def test_a_collapsed_card_in_the_grid_keeps_its_own_height(self):

@@ -474,8 +474,8 @@ label, it gives the English label and the Japanese label in parentheses.
   - A sub-session in the same group as its parent is indented under the parent's card and tied to it by
     lines. The family takes the place of its most recently updated member. In another group, the
     sub-session's card links to its parent (↳). A parent's card shows the number of its sub-sessions.
-    A button on the card's bottom edge holds the number and hides or shows the sub-sessions under the
-    card; families start expanded. The
+    A button on the card's bottom edge hides or shows the sub-sessions under the card, and counts the
+    cards that the click hides or shows; families start expanded. The
     button of a collapsed family glows when a hidden session sends a message, and the browser remembers
     the collapsed families.
   - A `?` icon follows each status label in a group heading and the state badge on each card. Hovering
