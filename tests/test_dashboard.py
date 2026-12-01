@@ -109,9 +109,9 @@ class DashboardTest(unittest.TestCase):
           const familyKey = (id) => "family " + id, isCollapsed = () => !open, t = (k) => k;
           const calls = [], toggleFold = (k) => calls.push(k), renderSessions = () => calls.push("render"), drawLink = () => calls.push("link");
           const glowKey = { session: (id) => id }, glowProps = (keys, props) => ({ ...props, keys });
-          const el = (tag, props, ...kids) => ({ tag, ...props });
+          const el = (tag, props, ...kids) => ({ tag, ...props, kids });
           const draw = () => kidsToggle({ session_id: "mom" }, 1, [{ session_id: "kid" }]);
-          const shape = (n) => [n.class, n["aria-expanded"], n.keys];
+          const shape = (n) => [n.class, n["aria-expanded"], n.keys, n.kids[1]];
           const out = [shape(draw())];
           open = false;
           out.push(shape(draw()));
@@ -123,8 +123,13 @@ class DashboardTest(unittest.TestCase):
         """
         out = subprocess.run(["node", "-e", code + script], capture_output=True, text=True, check=True).stdout
         self.assertEqual(json.loads(out), [
-            ["kidstoggle", "true", []], ["kidstoggle selected", "false", ["kid"]],
+            ["kidstoggle", "true", [], "card.hideChildren"], ["kidstoggle selected", "false", ["kid"], "card.showChildren"],
             ["stop", "family mom", "render", "link", "stop"]])  # Neither the click nor the key selects the card
+
+    def test_the_toggle_of_a_family_straddles_the_card_edge(self):
+        # A sibling of the card, out of the flow, so that it adds no line to the card
+        self.assertIn("card, below.length ? kidsToggle(s, children, below) : null);", PAGE)
+        self.assertRegex(PAGE, r"\.cardwrap > \.kidstoggle \{ position: absolute;[^}]*bottom: 0; transform: translateY\(50%\);")
 
     def test_layout_toggle_offers_list_and_grid(self):
         self.assertEqual(re.findall(r'<button data-layout="(\w+)"', PAGE), ["list", "grid"])

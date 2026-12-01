@@ -164,14 +164,20 @@ main.grid .subcards { padding: var(--space-4) 0 var(--space-8) var(--space-24); 
 .parentlink { max-width: 100%; padding: 0; border: 0; overflow: hidden; background: none; color: var(--accent); font-size: var(--fs-meta);
   text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .parentlink:hover { text-decoration: underline; }
-/* Shows or hides the sub-sessions under the card */
-.kidstoggle { display: inline-flex; align-items: center; gap: var(--space-4); padding: 0; border: 0; background: none; color: inherit; font-size: var(--fs-meta); cursor: pointer; }
-.kidstoggle:hover { color: var(--accent); }
-.kidstoggle.selected { color: var(--accent); font-weight: var(--fw-strong); }
+/* Shows or hides the sub-sessions under the card. It straddles the card's bottom edge, so it takes no line of its own.
+   The child selector outranks .glow, which would put the button back into the flow */
+.cardwrap > .kidstoggle { position: absolute; z-index: 2; left: var(--space-8); bottom: 0; transform: translateY(50%);
+  display: inline-flex; align-items: center; gap: var(--space-6); height: 24px; padding: 0 var(--space-12); white-space: nowrap;
+  border: 1px solid var(--muted); border-radius: var(--radius-pill); background: var(--panel); color: var(--ink);
+  font-size: var(--fs-meta); font-weight: var(--fw-strong); cursor: pointer; }
+.cardwrap > .kidstoggle:hover { border-color: var(--accent); color: var(--accent); background: var(--hover); }
+.cardwrap > .kidstoggle.selected { border-color: var(--accent); color: var(--accent); }
 .kidstoggle .chev { transition: transform .15s; }
 .kidstoggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.card:has(+ .kidstoggle) { padding-bottom: var(--space-14); }
 /* Sub-sessions under their parent's card: indented, and tied to it by lines */
 .kids { padding-left: var(--space-24); }
+.cardwrap + .kids { padding-top: var(--space-6); } /* Room for the toggle that hangs below the parent, at any depth */
 .kid { position: relative; }
 .kid::before { content: ""; position: absolute; z-index: 1; left: -10px; top: 0; bottom: 0; border-left: 1.5px solid var(--muted); pointer-events: none; }
 .kid:last-child::before { bottom: auto; height: 20px; }
@@ -464,7 +470,9 @@ table.ctable th { font-size: var(--fs-label); color: var(--muted); font-weight: 
       "sessions.empty": "No reports yet. They appear here when a sub-session runs `session-hub start`.",
       "group.action": "Needs action", "group.active": "Working and waiting", "group.done": "Done", "group.archived": "Archived",
       "card.progress": "{done}/{total} · ≈{rem} left", "card.threads": " · {n} open threads",
-      "card.children": "{n} sub-sessions", "card.children_one": "1 sub-session", "card.childrenOf": "Sub-sessions of {name}",
+      "card.children": "{n} sub-sessions", "card.children_one": "1 sub-session",
+      "card.hideChildren": "Hide {n} sub-sessions", "card.hideChildren_one": "Hide 1 sub-session",
+      "card.showChildren": "Show {n} sub-sessions", "card.showChildren_one": "Show 1 sub-session", "card.childrenOf": "Sub-sessions of {name}",
       "card.showParent": "Show the parent session {name}",
       "card.openApp": "Open {name} in Claude",
       "card.showTimeline": "Show the timeline of {name}", "card.working": "Working",
@@ -577,7 +585,7 @@ table.ctable th { font-size: var(--fs-label); color: var(--muted); font-weight: 
       "sessions.empty": "まだ報告がありません。子セッションで `session-hub start` を実行すると表示されます。",
       "group.action": "要対応", "group.active": "作業中・待機", "group.done": "完了", "group.archived": "アーカイブ済み",
       "card.progress": "{done}/{total} 残≈{rem}", "card.threads": " 指摘{n}",
-      "card.children": "子 {n}", "card.childrenOf": "{name} の子セッション",
+      "card.children": "子 {n}", "card.hideChildren": "子セッション{n}件を閉じる", "card.showChildren": "子セッション{n}件を開く", "card.childrenOf": "{name} の子セッション",
       "card.showParent": "親セッション {name} を表示",
       "card.openApp": "{name} をClaudeで開く",
       "card.showTimeline": "{name} のタイムラインを表示", "card.working": "作業中",
@@ -1058,7 +1066,7 @@ table.ctable th { font-size: var(--fs-label); color: var(--muted); font-weight: 
       onclick: (e) => { e.stopPropagation(); toggleFold(key); renderSessions(); drawLink(); },
       onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") e.stopPropagation(); }, // The card would take the key
     }),
-      el("span", { class: "chev", "aria-hidden": "true" }, "▸"), t("card.children", { n: children }));
+      el("span", { class: "chev", "aria-hidden": "true" }, "▸"), t(open ? "card.hideChildren" : "card.showChildren", { n: children }));
   }
 
   // below: the sessions under this card in its list
@@ -1070,7 +1078,7 @@ table.ctable th { font-size: var(--fs-label); color: var(--muted); font-weight: 
     const u = s.usage || {};
     const meta = [
       parent && parentLink(parent),
-      below.length ? kidsToggle(s, children, below) : children ? el("span", {}, t("card.children", { n: children })) : null,
+      !below.length && children ? el("span", {}, t("card.children", { n: children })) : null,
       !inProject && s.repo && el("span", {}, s.repo),
       s.task_ref && el("span", {}, s.task_ref),
       p.total ? el("span", {}, t("card.progress", { done: p.done, total: p.total, rem: p.remaining })) : null,
@@ -1114,7 +1122,7 @@ table.ctable th { font-size: var(--fs-label); color: var(--muted); font-weight: 
     }
     if (stateKey(s) === "review_pending") card.append(el("div", { class: "meta" }, t("gate.prefix") + gateText(s).join(" / ")));
     if (s.last_error && s.state === "failed") card.append(el("div", { class: "summary", style: { color: "var(--s-fail)" } }, s.last_error));
-    return el("div", { class: "cardwrap", dataset: { sid: s.session_id } }, card);
+    return el("div", { class: "cardwrap", dataset: { sid: s.session_id } }, card, below.length ? kidsToggle(s, children, below) : null);
   }
 
   // ---- Timeline (feed) ----
