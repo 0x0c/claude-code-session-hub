@@ -17,8 +17,14 @@
 
 We add a progress page to the dashboard: a *Progress* tab in the detail panel that shows one
 session's work item. A work item is the piece of work that the session carries out, such as one
-proposal or one issue. The page holds a heading, the item's status, links, a short description, a
-numbered list of workflow steps, and a work log.
+proposal or one issue. The page holds:
+
+- a heading
+- the item's status
+- links
+- a short description
+- a numbered list of workflow steps
+- a work log
 
 To feed the page, we extend the messages that a sub-session pushes to the hub with a few optional
 fields. A workflow updates the page with one `session-hub report` command at each checkpoint.
@@ -78,7 +84,8 @@ The rules for the fields are these:
   empty string clears the field. A send with `item_state` and no `item_tone` resets the tone to
   `neutral`, so an old color never describes a new status.
 - **Links replace.** A send with `links` replaces the whole list. A single `--link ""` empties the
-  list. A link address must start with `http://` or `https://`; the hub rejects any other address.
+  list. In any other value, the label ends at the first `=`, so an address may contain `=`; the
+  command rejects a value without `=` or with an empty label. A link address must start with `http://` or `https://`; the hub rejects any other address.
   `links` is a list of `{"label", "url"}` objects.
 - **Log entries accumulate.** Each `log` stays on its event, and the page lists every entry.
 - **Limits.** The hub clips over-long text with an ellipsis, as it does for the summary. When it
@@ -92,7 +99,8 @@ The rules for the fields are these:
 The hub folds the step list into `steps` in the session's status, a list of `{"id", "t", "s"}`
 objects. The list is separate from `tasks`, so the to-do hook never changes it.
 
-- `id` is a dotted number such as `5` or `6.1`. The page sorts steps by the numbers in the id, so
+- `id` is a dotted number such as `5` or `6.1`. It has one to four parts joined by dots, and each
+  part is a number from 1 to 999 without a leading zero; any other id is malformed. The page sorts steps by the numbers in the id, so
   `6.10` follows `6.9`.
 - `s` is one of the task states: `todo`, `doing`, `done`, or `skip`. A state of `-` removes the
   step. Removing an id that the list does not hold changes nothing.
@@ -149,9 +157,10 @@ names what changed. A snapshot exported with `session-hub export` carries the pa
 The `session-hub-report` skill gains a short section: use the new options when the work follows a
 numbered workflow, and send them with the report that the checkpoint needs anyway. The hooks stay as
 they are. The output that a parent session reads (`session-hub attention`, `session-hub log`,
-`session-hub status` without `--json`, and the `[HUB/1]` lines) does not include the new fields, so
-the parent's cost does not change. A report that carries only new fields therefore appears in
-`session-hub log` without text. `session-hub status --json` prints the whole status and therefore includes the new
+`session-hub status` without `--json`, and the `[HUB/1]` lines) does not include the new fields. A
+report that carries only new fields still adds one line without text to `session-hub log`, so the
+skill asks the agent to send the new fields with a report that the checkpoint needs anyway. The
+other outputs do not grow. `session-hub status --json` prints the whole status and therefore includes the new
 fields; the orchestration skill does not call it.
 
 ### Compatibility
@@ -165,10 +174,17 @@ with it the whole report. The skill says both.
 
 ### Tests
 
-The tests cover each new rule: folding and clearing of every field, the tone reset, rejected link
-addresses, over-limit values, malformed fields in stored events, chips for changed fields, step
-merging, ordering, reset, and every rejected step form, the CLI options, and the presence of the
-tab's labels in both languages. A browser check with demo data confirms the page's layout.
+The tests cover each new rule:
+
+- folding and clearing of every field, and the tone reset
+- rejected link addresses
+- over-limit values, and malformed fields in stored events
+- chips for changed fields
+- step merging, ordering, reset, and every rejected step form
+- the CLI options
+- the presence of the tab's labels in both languages
+
+A browser check with demo data confirms the page's layout.
 
 ### Out of scope
 
