@@ -884,6 +884,8 @@ table.ctable th { font-size: var(--fs-label); color: var(--muted); font-weight: 
 
   // Every session below a node of families()
   const descendants = (node) => node.kids.flatMap((kid) => [kid.s, ...descendants(kid)]);
+  // The cards that opening this one shows: a collapsed family inside it stays collapsed
+  const shownBelow = (node) => node.kids.flatMap((kid) => [kid.s, ...(isCollapsed(familyKey(kid.s.session_id)) ? [] : shownBelow(kid))]);
 
   // [key, label, sessions] of each non-empty group, in display order
   function sessionGroups(sessions) {
@@ -974,7 +976,7 @@ table.ctable th { font-size: var(--fs-label); color: var(--muted); font-weight: 
     }
     // A card under its parent needs no link to it
     const family = (node, named, nested) => {
-      const card = sessionCard(node.s, named, { parent: nested ? null : parentOf(node.s, byId), children: counts.get(node.s), below: descendants(node) });
+      const card = sessionCard(node.s, named, { parent: nested ? null : parentOf(node.s, byId), children: counts.get(node.s), below: descendants(node), shown: shownBelow(node).length });
       if (!node.kids.length || isCollapsed(familyKey(node.s.session_id))) return [card];
       const name = node.s.title || node.s.session_id;
       return [card, el("div", { class: "kids", role: "group", "aria-label": t("card.childrenOf", { name }) },
@@ -1059,8 +1061,8 @@ table.ctable th { font-size: var(--fs-label); color: var(--muted); font-weight: 
     }, "↳ " + name);
   }
 
-  // below: the sessions that the toggle hides. The label counts them, so that it matches what a click does
-  function kidsToggle(s, below) {
+  // below: the sessions that the toggle hides. shown: how many cards a click hides or shows, which the label says
+  function kidsToggle(s, below, shown) {
     const key = familyKey(s.session_id);
     const open = !isCollapsed(key);
     const hidden = open ? [] : below;
@@ -1069,11 +1071,11 @@ table.ctable th { font-size: var(--fs-label); color: var(--muted); font-weight: 
       type: "button", "aria-expanded": String(open), "data-group": key, title: t("card.childrenOf", { name: s.title || s.session_id }),
       onclick: () => { toggleFold(key); renderSessions(); drawLink(); },
     }),
-      el("span", { class: "chev", "aria-hidden": "true" }, "▸"), t(open ? "card.hideChildren" : "card.showChildren", { n: below.length }));
+      el("span", { class: "chev", "aria-hidden": "true" }, "▸"), t(open ? "card.hideChildren" : "card.showChildren", { n: shown }));
   }
 
   // below: the sessions under this card in its list
-  function sessionCard(s, inProject, { parent = null, children = 0, below = [] } = {}) {
+  function sessionCard(s, inProject, { parent = null, children = 0, below = [], shown = 0 } = {}) {
     const p = s.progress || { done: 0, total: 0, remaining: 0 };
     const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
     const pr = s.pr || {};
@@ -1125,7 +1127,7 @@ table.ctable th { font-size: var(--fs-label); color: var(--muted); font-weight: 
     }
     if (stateKey(s) === "review_pending") card.append(el("div", { class: "meta" }, t("gate.prefix") + gateText(s).join(" / ")));
     if (s.last_error && s.state === "failed") card.append(el("div", { class: "summary", style: { color: "var(--s-fail)" } }, s.last_error));
-    return el("div", { class: "cardwrap", dataset: { sid: s.session_id } }, card, below.length ? kidsToggle(s, below) : null);
+    return el("div", { class: "cardwrap", dataset: { sid: s.session_id } }, card, below.length ? kidsToggle(s, below, shown) : null);
   }
 
   // ---- Timeline (feed) ----

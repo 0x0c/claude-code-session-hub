@@ -36,7 +36,7 @@ story does not change the saved state.
 
 - **Button.** A card with sub-sessions below it, in the same list, has a button with an arrow marker and
   `aria-expanded` that straddles its bottom edge, so the card gains no line. The label says what a
-  click does and gives the number of cards that the click hides or shows. The count covers the descendants in the same list,
+  click does and gives the number of cards that the click hides or shows. The count covers the descendants in the same list that are not inside a nested collapsed family,
   not the sub-sessions in other groups. A card whose sub-sessions are all in other groups keeps the plain number, because
   it has nothing to collapse. The button works on cards at any depth, in both layouts.
 - **Effect.** Collapsing a card hides every descendant below it. A sub-session in another group stays

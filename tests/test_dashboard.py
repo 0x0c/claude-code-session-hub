@@ -110,7 +110,7 @@ class DashboardTest(unittest.TestCase):
           const calls = [], toggleFold = (k) => calls.push(k), renderSessions = () => calls.push("render"), drawLink = () => calls.push("link");
           const glowKey = { session: (id) => id }, glowProps = (keys, props) => ({ ...props, keys });
           const el = (tag, props, ...kids) => ({ tag, ...props, kids });
-          const draw = () => kidsToggle({ session_id: "mom" }, [{ session_id: "kid" }, { session_id: "grandkid" }]);
+          const draw = () => kidsToggle({ session_id: "mom" }, [{ session_id: "kid" }, { session_id: "grandkid" }], 1);
           const shape = (n) => [n.class, n["aria-expanded"], n.keys, n.kids[1]];
           const out = [shape(draw())];
           open = false;
@@ -120,18 +120,30 @@ class DashboardTest(unittest.TestCase):
         """
         out = subprocess.run(["node", "-e", code + script], capture_output=True, text=True, check=True).stdout
         self.assertEqual(json.loads(out), [
-            ["kidstoggle", "true", [], "card.hideChildren 2"], ["kidstoggle selected", "false", ["kid", "grandkid"], "card.showChildren 2"],
+            ["kidstoggle", "true", [], "card.hideChildren 1"], ["kidstoggle selected", "false", ["kid", "grandkid"], "card.showChildren 1"],
             ["family mom", "render", "link"]])
 
     def test_the_toggle_of_a_family_straddles_the_card_edge(self):
         # A sibling of the card, out of the flow, so that it adds no line to the card
-        self.assertIn("card, below.length ? kidsToggle(s, below) : null);", PAGE)
+        self.assertIn("card, below.length ? kidsToggle(s, below, shown) : null);", PAGE)
         self.assertRegex(PAGE, r"\.cardwrap > \.kidstoggle \{ position: absolute;[^}]*bottom: 0; transform: translateY\(50%\);")
 
     def test_a_collapsed_card_in_the_grid_keeps_its_own_height(self):
         collapsed = 'main.grid .cardwrap:has(> .kidstoggle[aria-expanded="false"])'
         self.assertIn(collapsed + " { align-self: start; }", PAGE)
         self.assertIn(collapsed + " > .card { height: auto; }", PAGE)
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_the_label_does_not_count_inside_a_collapsed_family(self):
+        code = re.search(r"  const descendants = .*?\n  // The cards .*?\n  const shownBelow = .*?\n", PAGE, re.S)[0]
+        script = """
+          const familyKey = (id) => id, isCollapsed = (id) => id === "kid";
+          const node = (id, ...kids) => ({ s: { session_id: id }, kids });
+          const mom = node("mom", node("kid", node("grandkid")));
+          console.log(JSON.stringify([descendants(mom).length, shownBelow(mom).length]));
+        """
+        out = subprocess.run(["node", "-e", code + script], capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), [2, 1])
 
     def test_layout_toggle_offers_list_and_grid(self):
         self.assertEqual(re.findall(r'<button data-layout="(\w+)"', PAGE), ["list", "grid"])
