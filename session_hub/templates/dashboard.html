@@ -174,7 +174,7 @@ main.grid .subcards { padding: var(--space-4) 0 var(--space-8) var(--space-24); 
 .cardwrap > .kidstoggle.selected { border-color: var(--accent); color: var(--accent); }
 .kidstoggle .chev { transition: transform .15s; }
 .kidstoggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
-.card:has(+ .kidstoggle) { padding-bottom: var(--space-14); }
+.card:has(+ .kidstoggle) { padding-bottom: var(--space-12); } /* Half the button's height */
 /* Sub-sessions under their parent's card: indented, and tied to it by lines */
 .kids { padding-left: var(--space-24); }
 .cardwrap + .kids { padding-top: var(--space-6); } /* Room for the toggle that hangs below the parent, at any depth */
@@ -184,6 +184,9 @@ main.grid .subcards { padding: var(--space-4) 0 var(--space-8) var(--space-24); 
 .kid::after { content: ""; position: absolute; z-index: 1; left: -10px; top: 20px; width: 10px; border-top: 1.5px solid var(--muted); pointer-events: none; }
 main.grid .family { min-width: 0; }
 main.grid .family .card { height: auto; }
+/* A collapsed card keeps its own height instead of stretching to the tallest card in its row */
+main.grid .cardwrap:has(> .kidstoggle[aria-expanded="false"]) { align-self: start; }
+main.grid .cardwrap:has(> .kidstoggle[aria-expanded="false"]) > .card { height: auto; }
 main.grid .kid { padding-top: var(--space-8); }
 main.grid .kid:last-child::before { height: calc(20px + var(--space-8)); }
 main.grid .kid::after { top: calc(20px + var(--space-8)); }

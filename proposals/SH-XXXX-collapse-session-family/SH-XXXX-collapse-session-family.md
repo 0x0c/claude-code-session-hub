@@ -41,6 +41,7 @@ story does not change the saved state.
   it has nothing to collapse. The button works on cards at any depth, in both layouts.
 - **Effect.** Collapsing a card hides every descendant below it. A sub-session in another group stays
   visible there, so one that needs action is never hidden by its parent's card.
+- **Height.** In the grid, a collapsed card keeps its own height and does not stretch to its row.
 - **State.** Families start expanded. The collapsed ones join the collapsed groups in `localStorage`
   under `hub.collapsed`. The key is the JavaScript Object Notation (JSON) text `{"family": "<session id>"}`,
   which no group key can equal unless a project takes that text as its name. The page works without

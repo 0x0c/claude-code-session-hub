@@ -131,6 +131,11 @@ class DashboardTest(unittest.TestCase):
         self.assertIn("card, below.length ? kidsToggle(s, children, below) : null);", PAGE)
         self.assertRegex(PAGE, r"\.cardwrap > \.kidstoggle \{ position: absolute;[^}]*bottom: 0; transform: translateY\(50%\);")
 
+    def test_a_collapsed_card_in_the_grid_keeps_its_own_height(self):
+        collapsed = 'main.grid .cardwrap:has(> .kidstoggle[aria-expanded="false"])'
+        self.assertIn(collapsed + " { align-self: start; }", PAGE)
+        self.assertIn(collapsed + " > .card { height: auto; }", PAGE)
+
     def test_layout_toggle_offers_list_and_grid(self):
         self.assertEqual(re.findall(r'<button data-layout="(\w+)"', PAGE), ["list", "grid"])
         self.assertIn('localStorage.getItem("hub.layout")', PAGE)
