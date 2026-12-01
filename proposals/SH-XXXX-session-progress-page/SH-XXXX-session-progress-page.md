@@ -81,9 +81,11 @@ The rules for the fields are these:
   list. A link address must start with `http://` or `https://`; the hub rejects any other address.
   `links` is a list of `{"label", "url"}` objects.
 - **Log entries accumulate.** Each `log` stays on its event, and the page lists every entry.
-- **Limits.** The hub clips over-long text with an ellipsis, as it does for the summary. It rejects
-  a link address over 500 characters, a sixth link, and a 61st step when it records an event. When
-  it reads a stored event, it drops a malformed new field and keeps the rest of the event.
+- **Limits.** The hub clips over-long text with an ellipsis, as it does for the summary. When it
+  records an event, it rejects a link address over 500 characters or without `http://` or
+  `https://`, a sixth link, a 61st step, and an unknown `item_tone`. When it reads a stored event, it
+  applies the same checks, drops each new field that fails one, keeps the rest of the event, and
+  clips over-long text as on recording.
 
 ### Steps
 
@@ -127,11 +129,13 @@ user to select a session when none is selected. From top to bottom it holds:
 1. The heading: `item_title`, or the session's name when `item_title` is empty.
 2. One line with the status badge, the workflow name, the links, and the time of the last update.
 3. *About*: the `about` paragraph.
-4. *Steps*: one row per step with a mark for its state. A dotted id is indented under its number.
+4. *Steps*: one row per step with a mark for its state. The page indents a dotted id by one level for each
+   dot, whether or not the list holds the parent step.
 5. *Work log*: the session's `log` entries with their local times, the newest first.
 
-The page omits a part that has no value, and shows one line, "No progress reported yet", when every
-part is empty. The type filters, the heartbeat checkbox, the search box, and the order controls are
+The page omits a part that has no value. When the session has no `item_title`, `item_state`,
+`workflow`, `about`, `links`, `steps`, or `log` entry, the page shows the heading and one line, "No
+progress reported yet". The type filters, the heartbeat checkbox, the search box, and the order controls are
 hidden in the tab. The page writes every value as text, never as markup, and opens links in a new
 window without a reference to the dashboard. Every label has an English and a Japanese entry in
 `MESSAGES`, and the playbook gains a story for each state of the page.
