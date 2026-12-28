@@ -7,9 +7,9 @@
 |---|---|
 | Proposal | SH-XXXX |
 | Author | [@0x0c](https://github.com/0x0c) |
-| Status | **In progress** |
+| Status | **Implemented** |
 | Topic | Dashboard |
-| Implementing PR | — |
+| Implementing PR | [#63](https://github.com/0x0c/claude-code-session-hub/pull/63) |
 | Related | [SH-0017](../SH-0017-grid-panel-resize/SH-0017-grid-panel-resize.md) |
 <!-- /SH-METADATA -->
 
