@@ -153,6 +153,18 @@ class DashboardTest(unittest.TestCase):
         self.assertIn("main.grid.withpanel { padding-right: calc(var(--detail-w) + var(--space-16)); }", PAGE)
         self.assertRegex(PAGE, r'classList\.toggle\("withpanel", grid && ui\.panelOpen\)')
 
+    def test_a_narrow_window_docks_the_panel_below_the_cards(self):
+        narrow = PAGE[PAGE.index("html:has(main.fullscreen) { overflow: hidden; }"):]
+        narrow = narrow[narrow.index("@media (max-width: 860px) {"):]
+        narrow = narrow[:narrow.index("\n}")]
+        self.assertIn("padding-bottom: calc(var(--sheet-h) + var(--space-12));", narrow)
+        self.assertIn("main.grid #detail { top: auto; height: var(--sheet-h);", narrow)
+        self.assertIn("main.grid.fullscreen #detail { height: auto;", narrow)
+        self.assertIn("border-width: 1px 0 0; transform: translateY(100%); }", narrow)
+        self.assertIn("html:has(main.grid.withpanel) { scroll-padding-bottom: var(--sheet-h); }", narrow)
+        self.assertIn('matchMedia("(max-width: 860px)")', PAGE)
+        self.assertEqual(PAGE.count("revealCardAbovePanel("), 3)  # the function, opening, and switching layout
+
     def test_panel_resize_handle_is_an_accessible_separator(self):
         handle = re.search(r'<div class="resizer" id="panelResize"[^>]*>', PAGE)[0]
         for attr in ('role="separator"', 'aria-orientation="vertical"', 'aria-controls="detail"', 'tabindex="0"', "data-i18n-aria="):

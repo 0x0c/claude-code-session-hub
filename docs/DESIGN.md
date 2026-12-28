@@ -515,12 +515,13 @@ label, it gives the English label and the Japanese label in parentheses.
 - **Grid layout**: a toggle in the session list's header switches between the list and a grid, and the
   browser remembers the choice (`localStorage`, `hub.layout`; the default is the list).
   - The grid keeps the groups and spreads the cards over the full width.
-  - Clicking a card slides a detail panel in from the right. The panel is the timeline with its tabs
-    and filters, limited to that session. The **Overview** tab (俯瞰) still shows every session.
-  - The open panel takes at most 720px by default, and at most 55% of the window. The grid narrows
-    beside it, so the panel covers no card. Dragging the panel's left edge, or the arrow keys on that
-    handle, change the width. A double-click on the handle restores the default, and the browser
-    remembers the width (`hub.panelWidth`). In a window at most 860px wide, the panel covers the whole grid.
+  - Clicking a card slides a detail panel in from the right (from the bottom in a window at most 860px wide). The
+    panel is the timeline with its tabs and filters, limited to that session. The **Overview** tab (俯瞰) still shows
+    every session.
+  - The open panel takes at most 720px by default, and at most 55% of the window. The grid narrows beside it, so the
+    panel covers no card. Dragging the panel's left edge, or the arrow keys on that handle, change the width. A
+    double-click on the handle restores the default, and the browser remembers the width (`hub.panelWidth`). In a
+    window at most 860px wide, the panel docks to the bottom instead, and the cards scroll above it.
   - Clicking the same card, the close button, or Escape closes the panel and clears the selection.
   - The fullscreen button beside the close button expands the panel over the whole window, page header
     included. The button or Escape brings the previous width back; a second Escape closes the panel.

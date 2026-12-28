@@ -88,9 +88,10 @@ sessions), and opens one item to show its full text, its reporters, and its revi
 ![The knowledge tab: findings grouped into caveats, open issues, decisions, how-tos, and insights](docs/images/knowledge-en.png)
 
 With many sessions, switch the session list to **Grid**. The cards fill the window, and a click on a
-card opens that session's timeline in a panel on the right. Drag the panel's left edge to
-change its width. The button beside the panel's close button expands the panel to the whole window,
-and Escape brings the previous width back. The browser remembers the layout and the panel's width.
+card opens that session's timeline in a panel on the right, or along the bottom in a window at most
+860px wide. Drag the right-hand panel's left edge to change its width. The button beside the panel's
+close button expands the panel to the whole window, and Escape brings the previous width back. The
+browser remembers the layout and the panel's width.
 
 ![The grid layout: session cards side by side, and the detail panel with the selected session's timeline](docs/images/grid-en.png)
 

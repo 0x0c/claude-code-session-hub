@@ -23,6 +23,7 @@
   --space-12: 12px; --space-14: 14px; --space-16: 16px; --space-24: 24px;
   --radius-xs: 3px; --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-xl: 10px; --radius-pill: 999px;
   --detail-w: min(720px, 55%); /* The open detail panel of the grid layout */
+  --sheet-h: calc((100dvh - var(--header-h, 0px)) * .55); /* The same panel's height in a narrow window */
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -99,10 +100,9 @@ section.panel { background: var(--panel); border: 1px solid var(--line); border-
 #fullscreenPanel svg { display: block; width: 12px; height: 12px; margin: var(--space-2) 0; fill: none; stroke: currentColor; stroke-width: 1.5; }
 #fullscreenPanel[aria-pressed="true"] .expand, #fullscreenPanel[aria-pressed="false"] .shrink { display: none; }
 /* Grid layout: the cards take the full width, and the timeline becomes a panel on the right. The open
-   panel takes its width from the cards; a small window has no room for both, so the panel covers it */
+   panel takes its width from the cards; a narrow window docks it below them instead */
 main.grid { grid-template-columns: minmax(0, 1fr); max-width: none; }
 main.grid.withpanel { padding-right: calc(var(--detail-w) + var(--space-16)); }
-@media (max-width: 860px) { main.grid { --detail-w: 100%; } main.grid.withpanel { padding-right: var(--space-16); } }
 main.grid #sessions { padding: 0 var(--space-14) var(--space-14); }
 main.grid .project { margin: var(--space-12) 0; border: 1px solid var(--line); border-radius: var(--radius-lg); }
 main.grid .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: var(--space-12); }
@@ -133,6 +133,16 @@ main > #panelResize { display: none; position: fixed; z-index: 5; top: var(--hea
    The geometry is overridden here, so leaving the mode brings the previous width back */
 main.grid.fullscreen #detail { inset: 0; width: auto; z-index: 6; border-width: 0; box-shadow: none; }
 html:has(main.fullscreen) { overflow: hidden; }
+/* A narrow window has no room beside the cards: the panel docks to the bottom, and the page keeps that much
+   room below the last card. It follows the rules above to win over them. Keep the query in sync with NARROW in the JS */
+@media (max-width: 860px) {
+  main.grid { --detail-w: 100%; }
+  main.grid.withpanel { padding-right: var(--space-16); padding-bottom: calc(var(--sheet-h) + var(--space-12)); }
+  main.grid #detail { top: auto; height: var(--sheet-h); border-width: 1px 0 0; transform: translateY(100%); }
+  main.grid #detail.open { transform: none; box-shadow: 0 -8px 24px var(--shade); }
+  main.grid.fullscreen #detail { height: auto; border-width: 0; box-shadow: none; }
+  html:has(main.grid.withpanel) { scroll-padding-bottom: var(--sheet-h); } /* A focused card scrolls above the panel */
+}
 /* Sessions that need action: a section of its own above the other groups */
 .action-section { margin: var(--space-10); border: 1px solid var(--s-needs); border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--s-needs) 6%, var(--panel)); }
@@ -1768,6 +1778,19 @@ table.ctable th { font-size: var(--fs-label); color: var(--muted); font-weight: 
     if (after && after.getClientRects().length) window.scrollBy({ top: after.getBoundingClientRect().top - before, behavior: "instant" });
   }
 
+  // In a narrow window the panel covers the bottom of the page: scroll the selected card above it
+  const NARROW = matchMedia("(max-width: 860px)");
+  function revealCardAbovePanel(sid) {
+    const card = [...document.querySelectorAll(".card")].find((c) => c.dataset.sid === sid);
+    if (!NARROW.matches || !card || !card.getClientRects().length) return;
+    const top = $("sessionsTitle").getBoundingClientRect().bottom;
+    const bottom = innerHeight - $("detail").offsetHeight; // offsetHeight ignores the slide's transform
+    const box = card.getBoundingClientRect();
+    // A card taller than the room keeps its top in view
+    const by = box.top < top ? box.top - top : Math.max(0, Math.min(box.bottom - bottom, box.top - top));
+    if (by) window.scrollBy({ top: by, behavior: "instant" });
+  }
+
   function openPanel(sid) {
     ui.panelOpen = true;
     $("detail").classList.add("slide");
@@ -1775,6 +1798,7 @@ table.ctable th { font-size: var(--fs-label); color: var(--muted); font-weight: 
     keepCardInPlace(sid, () => { applyLayout(); selectSession(sid); });
     $("detail").scrollTop = 0;
     $("detail").focus({ preventScroll: true });
+    revealCardAbovePanel(sid);
   }
 
   const gridButton = () => document.querySelector('[data-layout="grid"]');
@@ -1936,6 +1960,7 @@ table.ctable th { font-size: var(--fs-label); color: var(--muted); font-weight: 
     clearUnseen();
     applyLayout();
     render();
+    if (ui.panelOpen) revealCardAbovePanel(ui.session);
   }
 
   const timelineShown = () => ui.layout !== "grid" || ui.panelOpen;
